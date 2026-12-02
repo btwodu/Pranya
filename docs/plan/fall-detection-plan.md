@@ -38,8 +38,8 @@ path to the stated goal.
 **"Minimum intrusive" means "WiFi only."** I'd separate the two. The
 intrusion that matters to a resident is cameras, microphones, and wearables.
 A small ceiling- or wall-mounted mmWave radar captures none of those, and
-gives the one thing CSI lacks — target height/range. It is the same privacy
-class as CSI.
+gives what CSI lacks — where a target is and whether it is still there.
+(Not height, at this price: see §3.) It is the same privacy class as CSI.
 
 **"RuView is really close to what I want."** Close on plumbing (ESP32 CSI
 capture, HA integration), far on the actual requirement. Its fall logic is
@@ -142,7 +142,7 @@ Two independent paths. Either can raise an alert.
 
 **Path 1 — Fall event (seconds).**
 ```
-IDLE ─impact candidate─▶ CANDIDATE ─low height + low motion for T1─▶ SUSPECTED
+IDLE ─impact candidate─▶ CANDIDATE ─stationary off-zone + low motion for T1─▶ SUSPECTED
 SUSPECTED ─no recovery for T2─▶ CHECK-IN (chime, "press if OK")
 CHECK-IN ─no response for T3─▶ ALERT
 any state ─upright/walking or button─▶ IDLE (logged as a labelled negative)
@@ -186,7 +186,8 @@ Buy 2× ESP32-S3, one fall-capable 60 GHz radar, one x/y tracking radar.
 Flash RuView firmware, confirm CSI ≥ 20 pkt/s on your router. Bring radars up
 under ESPHome and record what they actually output.
 *Exit:* a one-page capability sheet per sensor from measurement.
-*Stop if:* no radar gives a usable height/floor signal → re-open §3.
+*Stop if:* the radars cannot hold a motionless floor target, or cannot
+separate a resting pet from a person → evaluate an elevation-capable radar.
 
 **Phase 1 — Logger, labels, replay (≈2–3 weeks).**
 Hub ingest + lossless raw logger; a phone-friendly labelling page (tap
