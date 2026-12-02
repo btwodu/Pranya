@@ -1,6 +1,7 @@
-# Pranya — camera-less fall detection for older adults: plan v0.1
+# Pranya — camera-less fall detection for older adults: plan v0.2
 
-Status: **proposal, awaiting decisions in §9.** No code written yet.
+Status: **decisions in §9 settled 2026-12-02; Phase 0 ready to start.** No code written yet.
+Next: [Phase 0 parts and bench checklist](phase-0-bench.md).
 Reference system: [RuView review](../reference/ruview-review.md).
 
 ## 1. Goal and non-goals
@@ -66,15 +67,25 @@ falls happen and matter most (bathroom, bedroom, the hallway between them,
 stairs). CSI on the same ESP32 boards adds cheap whole-home presence and
 "which room was last active", and gives a second opinion on stillness.
 
-Candidate radar parts — **specs to be verified on the bench in Phase 0, not
-assumed**: a 60 GHz module with a vendor fall/height output (e.g. Seeed
-MR60FDA2 class), and a 24 GHz x/y tracking module (e.g. HLK-LD2450 class) for
-position in larger rooms. RuView's firmware already drives MR60BHA2 and
-LD2410 over UART; neither reports falls, so that driver needs extending.
+**Decided: option C.**
 
-If you want to hold the line at CSI-only (option A), the plan still works
-structurally, but the acceptance targets in §7 should be read as "long-lie
-only" and I would expect Phase 2 to end at its kill criterion.
+What the candidate radars actually provide (checked against vendor and
+ESPHome documentation on 2026-12-02; still to be confirmed on the bench):
+
+| Part | Gives us | Does not give us |
+|---|---|---|
+| Seeed MR60FDA2 kit (60 GHz + XIAO ESP32-C6, ~$25) | Binary `fall_detected`, binary presence. Ceiling mount 2.2–3.0 m. Settable install height, height threshold, sensitivity. | Height or position as data. Fall coverage is only ~2 m radius (3×3×3 m), and vendor material describes single-person use. The fall decision is a vendor black box. |
+| HLK-LD2450 (24 GHz, ~$10–15) | x/y in mm and speed for up to 3 targets, roughly 10 Hz, ±3 m × 6 m. | Height. Long-term tracking of a motionless target is unproven — a Phase 0 test. |
+| DFRobot C1001 (60 GHz) — optional comparison | Vendor claims lying-posture recognition and longer range. | Unverified by us. |
+
+**Consequence for the design.** No low-cost module hands us target height as
+a number. So v0.1's "radar height near floor" confirmation is replaced by:
+vendor fall flag (MR60FDA2) as one input, plus **position and stillness
+against configured furniture zones** (LD2450) as the posture proxy. A person
+motionless for minutes at a spot that is not a bed, chair, sofa or toilet
+is the signal. If Phase 0 shows that is too weak, the fallback is a radar
+with real elevation output (TI IWR6843AOP class, roughly 5–10× the cost),
+which also matters for the consumer version.
 
 ## 4. Architecture
 
@@ -112,6 +123,19 @@ binary for CSI nodes in Phase 0–1; ESPHome for radar bring-up; Python hub
 for Phases 1–3 (fastest to iterate on recorded data); Home Assistant as the
 optional notification/UI surface over MQTT rather than a dependency.
 
+**Standalone (decided).** No Home Assistant. The hub runs its own MQTT
+broker (Mosquitto); ESPHome radar nodes publish to it directly. Caregiver
+notifications go out through a push service plus SMS as a second channel;
+the provider is chosen in Phase 3.
+
+**Built for one home, shaped for many (decided).** Costs little now and
+avoids a rewrite later: everything home-specific (rooms, zones, timers,
+contacts) lives in one per-home config file; no hard-coded addresses; nodes
+self-identify; the bill of materials and per-node cost are tracked from
+Phase 0. Two things are deferred to Phase 5 on purpose: a single firmware
+of our own (replacing the RuView binary + ESPHome pair) and regulatory
+advice before any sale.
+
 ## 5. Detection logic
 
 Two independent paths. Either can raise an alert.
@@ -123,15 +147,15 @@ SUSPECTED ─no recovery for T2─▶ CHECK-IN (chime, "press if OK")
 CHECK-IN ─no response for T3─▶ ALERT
 any state ─upright/walking or button─▶ IDLE (logged as a labelled negative)
 ```
-- Impact candidate: radar vertical velocity / height drop; CSI abrupt-change
-  as a weak corroborating feature.
-- Confirmation needs *posture evidence* (radar height near floor), which is
-  the stage RuView lacks.
+- Impact candidate: MR60FDA2 fall flag, or LD2450 target speed spike
+  followed by a stop; CSI abrupt-change as a weak corroborating feature.
+- Confirmation needs *posture evidence*, the stage RuView lacks: target
+  stationary outside every furniture zone, with presence still asserted.
 - Starting values T1 ≈ 10 s, T2 ≈ 30 s, T3 ≈ 60 s; tuned from Phase 1 data.
 
 **Path 2 — Long lie (minutes).** No impact needed.
 ```
-present AND at floor height AND not in a "lying is normal" zone AND
+present AND stationary AND not in a "resting is normal" zone AND
 motion below threshold for T4   ─▶ CHECK-IN ─▶ ALERT
 ```
 - Catches slow slides, faints, and every fall Path 1 missed.
@@ -141,8 +165,17 @@ motion below threshold for T4   ─▶ CHECK-IN ─▶ ALERT
   room, no motion for far longer than this resident's baseline for that room
   and hour". Baselines are persisted (RuView's are lost on restart).
 
-**Guards.** More than one person present → suppress Path 1, keep Path 2 with
-longer timers, and say so in the status. Pets → radar height/size gate.
+**Guards (this household has pets, carers and visitors).**
+- More than one human-sized target → suppress Path 1, keep Path 2 with
+  longer timers, and show "company present" in the status. No manual
+  "carer mode" switch — it would be forgotten.
+- Pets are the main false-alarm source: a sleeping dog is a stationary
+  target on the floor outside furniture zones. Mitigations to test in
+  Phase 1: MR60FDA2 height threshold, pet-bed zones, target-count logic,
+  and requiring that the stationary target is the one last seen walking
+  at human speed. Pet recordings are mandatory confusers.
+- A carer leaving and the resident being alone again must re-arm
+  automatically.
 
 ## 6. Phases
 
@@ -209,20 +242,22 @@ is the safety net for that gap.
 | Regulatory: marketing "fall detection" can make it a medical device | Fine for personal/family use; get advice before selling |
 | Privacy: presence logs reveal routines | Local storage, retention limit, resident consent |
 
-## 9. Decisions needed from you
+## 9. Decisions (settled 2026-12-02)
 
-1. **Modality:** accept radar + CSI (recommended), or hold to CSI-only?
-2. **Who is this for:** one specific person/home, or a product for many
-   homes? Changes Phase 5 and the regulatory line.
-3. **Household:** lives alone? pets? regular carers/visitors?
-4. **Hub:** already running Home Assistant, or standalone?
-5. **Your earlier architecture:** this repo held only a README stub, so I
-   planned from scratch. If you have the earlier notes, share them and I'll
-   reconcile rather than overwrite.
+| Question | Decision |
+|---|---|
+| Modality | Radar + CSI |
+| Scope | One home now, repeatable as a future consumer product |
+| Household | Lives alone, with pets, with regular carers and visitors |
+| Hub | Standalone, no Home Assistant |
+
+Still open:
+- Pet type and size (a cat and a large dog are very different radar targets).
+- Earlier architecture notes, if they exist — this repo held only a README stub.
+- Which rooms, and ceiling heights (MR60FDA2 needs 2.2–3.0 m).
 
 ## 10. Proposed first build step (after approval)
 
-Phase 0 needs hardware in hand and nothing from me but a parts list and a
-bench checklist. The first code is Phase 1: UDP ingest + raw logger + replay
+Phase 0 needs hardware in hand; see [phase-0-bench.md](phase-0-bench.md). The first code is Phase 1: UDP ingest + raw logger + replay
 skeleton (~3 small Python modules). I will propose that design for sign-off
 before writing it.
