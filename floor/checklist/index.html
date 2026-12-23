@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slot floor checklist</title>
+<meta name="claude:search" content="A phone checklist for recording which slot machine titles are on a casino floor. Type a few letters to narrow a list of about 380 titles, then tap Smoking or Non-smoking to log where the game is; a title that is not listed can be added from what was typed. Logged titles are saved and can be copied out as text. Also called a floor walk list or slot inventory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one column, search pinned at the top, at most eight matches below it, so nothing scrolls while walking. */
+:root {
+  --bg: #f3f4f1;
+  --surface: #ffffff;
+  --ink: #1b2420;
+  --muted: #5f6b65;
+  --line: #d5dad5;
+  --accent: #0f6e5c;
+  --accent-ink: #ffffff;
+  --warn: #9a5b00;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121715; --surface: #1c2320; --ink: #e9eeea; --muted: #9aa8a1;
+    --line: #313b36; --accent: #4fc3a8; --accent-ink: #06231c; --warn: #e0a64a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1c2320; --ink: #e9eeea; --muted: #9aa8a1;
+  --line: #313b36; --accent: #4fc3a8; --accent-ink: #06231c; --warn: #e0a64a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.35;
+}
+main { max-width: 560px; margin: 0 auto; padding: 12px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--font-display); font-size: 20px; margin: 0; text-wrap: balance; }
+#status { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+#q {
+  width: 100%; font: inherit; font-size: 20px; padding: 14px; color: var(--ink);
+  background: var(--surface); border: 2px solid var(--line); border-radius: 10px;
+}
+#q:focus { outline: none; border-color: var(--accent); }
+ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+li.row {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px 10px; display: flex; align-items: center; gap: 10px;
+}
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.name { font-weight: 700; overflow-wrap: anywhere; }
+.meta { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 13px; }
+.chip.P, .chip.M { border-color: var(--accent); color: var(--accent); }
+.chip.X { border-color: var(--warn); color: var(--warn); }
+.btns { display: flex; gap: 6px; flex: none; }
+button {
+  font: inherit; cursor: pointer; border-radius: 8px; border: 2px solid var(--line);
+  background: transparent; color: var(--ink); padding: 12px 8px; min-height: 48px;
+}
+.btns button { font-weight: 700; font-size: 14px; padding: 8px 10px; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hint { color: var(--muted); font-size: 15px; margin: 0; }
+h2 { font-size: 15px; margin: 8px 0 0; color: var(--muted); font-weight: 700; }
+#tools { display: flex; gap: 8px; flex-wrap: wrap; }
+#tools button { padding: 10px 14px; }
+#msg { font-size: 14px; color: var(--muted); min-height: 1.35em; margin: 0; }
+@media (prefers-reduced-motion: no-preference) { button { transition: background-color .12s, border-color .12s; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Slot floor checklist</h1>
+    <div id="status" aria-live="polite">0 logged</div>
+  </header>
+  <input id="q" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+         placeholder="Type a game name" aria-label="Game name">
+  <p class="hint" id="hint">Type two letters to narrow the list, then tap where the game is. The box clears for the next one.</p>
+  <ul id="results"></ul>
+  <h2 id="loggedHead" hidden>Logged so far</h2>
+  <ul id="logged"></ul>
+  <div id="tools">
+    <button id="copy" type="button">Copy logged list</button>
+  </div>
+  <p id="msg" aria-live="polite"></p>
+</main>
+
+<script id="catalog" type="application/json">[{"t":"Buffalo Ascension","m":"Aristocrat","g":"P"},{"t":"Buffalo Link","m":"Aristocrat","g":"P"},{"t":"Captain Riches","m":"AGS","g":"P"},{"t":"Cash Falls","m":"Light & Wonder","g":"P"},{"t":"Cats Wild Serengeti","m":"IGT","g":"P"},{"t":"Diamond Mania","m":"IGT","g":"P"},{"t":"Golden Egypt","m":"IGT","g":"P"},{"t":"Golden Egypt Grand","m":"IGT","g":"P"},{"t":"Golden Jungle Grand","m":"IGT","g":"P"},{"t":"Hexbreak3r","m":"IGT","g":"P"},{"t":"Legend of the 3x 2x Phoenix (Progressive Free Games)","m":"IGT","g":"P"},{"t":"Lightning Buffalo Link","m":"Aristocrat","g":"P"},{"t":"Magic of the Nile","m":"IGT","g":"P"},{"t":"Magic Rockets","m":"IGT","g":"P"},{"t":"Magic Treasures","m":"IGT","g":"P"},{"t":"Magic Treasures Gold","m":"IGT","g":"P"},{"t":"Mine Blast","m":"AGS","g":"P"},{"t":"Ocean Magic","m":"IGT","g":"P"},{"t":"Ocean Magic Grand","m":"IGT","g":"P"},{"t":"Phoenix Link","m":"Aristocrat","g":"P"},{"t":"Prosperity Pearl","m":"IGT","g":"P"},{"t":"Raise the Sails","m":"IGT","g":"P"},{"t":"Regal Link","m":"IGT","g":"P"},{"t":"Regal Riches","m":"IGT","g":"P"},{"t":"Rich Little Hens","m":"Light & Wonder","g":"P"},{"t":"Rich Little Piggies","m":"Light & Wonder","g":"P"},{"t":"San Xing Riches","m":"IGT","g":"P"},{"t":"Scarab","m":"IGT","g":"P"},{"t":"Scarab Grand","m":"IGT","g":"P"},{"t":"Star Goddess","m":"IGT","g":"P"},{"t":"Super Lit Vegas","m":"Ainsworth","g":"P"},{"t":"Tiki Fortune","m":"AGS","g":"P"},{"t":"Treasure Box Dynasty","m":"IGT","g":"P"},{"t":"Treasure Box Kingdom","m":"IGT","g":"P"},{"t":"Triple Double Diamond (Progressive Free Games)","m":"IGT","g":"P"},{"t":"Wheel of Fortune 4D","m":"IGT","g":"P"},{"t":"Wolf Run Eclipse","m":"IGT","g":"P"},{"t":"Wu Dragon","m":"IGT","g":"P"},{"t":"Must-hit-by: AGS","m":"AGS","g":"M"},{"t":"Must-hit-by: Ainsworth","m":"Ainsworth","g":"M"},{"t":"Must-hit-by: Any other maker","m":"Any other maker","g":"M"},{"t":"Must-hit-by: IGT","m":"IGT","g":"M"},{"t":"Must-hit-by: WMS / G+ Deluxe","m":"WMS / G+ Deluxe","g":"M"},{"t":"Ascending Fortunes","m":"Incredible Technologies","g":"C"},{"t":"Azure Dragon","m":"AGS","g":"C"},{"t":"Dragon Lights","m":"IGT","g":"C"},{"t":"Emerald Guardian","m":"AGS","g":"C"},{"t":"Golden Beasts","m":"Sega Sammy","g":"C"},{"t":"Golden Elements","m":"Sega Sammy","g":"C"},{"t":"Jewel Collection","m":"Sega Sammy","g":"C"},{"t":"Pharaoh Link","m":"IGT","g":"C"},{"t":"Power Push","m":"Incredible Technologies","g":"C"},{"t":"Red Empress","m":"Aristocrat","g":"C"},{"t":"Rocket Rumble","m":"Bluberi","g":"C"},{"t":"Stack Up Pays","m":"Incredible Technologies","g":"C"},{"t":"Treasure Shot","m":"Light & Wonder","g":"C"},{"t":"Wheel of Fortune Magic Coins","m":"IGT","g":"C"},{"t":"White Wizard","m":"Aristocrat","g":"C"},{"t":"Wonder 4 Collection","m":"Aristocrat","g":"C"},{"t":"Zhao Cai Zhu","m":"IGT","g":"C"},{"t":"5 Coin Frenzy","m":"Aristocrat","g":"S"},{"t":"Aladdin's Fortune 3D","m":"IGT","g":"S"},{"t":"Big 5 Safari","m":"","g":"S"},{"t":"Buffalo Diamond","m":"Aristocrat","g":"S"},{"t":"Buffalo Diamond Extreme","m":"Aristocrat","g":"S"},{"t":"Bustin' Money","m":"","g":"S"},{"t":"Cashman Bingo","m":"Gimmie Games","g":"S"},{"t":"Cat Peak","m":"IGT","g":"S"},{"t":"Clover Link Xtreme","m":"Apex","g":"S"},{"t":"Dice Seeker","m":"Gaming Arts","g":"S"},{"t":"Fire Light Eruption","m":"Aristocrat","g":"S"},{"t":"Frankenstein","m":"Light & Wonder","g":"S"},{"t":"Fu Ren Wu","m":"IGT","g":"S"},{"t":"Golden Jungle","m":"IGT","g":"S"},{"t":"Grand Buddha Link","m":"IGT","g":"S"},{"t":"Happy 8's","m":"Incredible Technologies","g":"S"},{"t":"Harley Davidson","m":"IGT","g":"S"},{"t":"Huff N' Puff: We've Had Enuff","m":"Light & Wonder","g":"S"},{"t":"Icy Wilds","m":"IGT","g":"S"},{"t":"Jolly 8's","m":"Incredible Technologies","g":"S"},{"t":"Jurassic Park Trilogy","m":"IGT","g":"S"},{"t":"Legends of Fire and Water","m":"Spielo","g":"S"},{"t":"Lucha Kitty","m":"","g":"S"},{"t":"Lucky Coin Link","m":"IGT","g":"S"},{"t":"Lucky Lemmings Stampede","m":"","g":"S"},{"t":"Lucky Pick","m":"","g":"S"},{"t":"Lunar Disc","m":"IGT","g":"S"},{"t":"Madonna Mighty Cash","m":"Aristocrat","g":"S"},{"t":"New Year Festival","m":"WMS","g":"S"},{"t":"Ocean Song","m":"Gimmie Games","g":"S"},{"t":"Plants vs. Zombies 3D","m":"IGT","g":"S"},{"t":"Pyramid Progressives","m":"","g":"S"},{"t":"Rescue Spin games","m":"Aruze","g":"S"},{"t":"Rock Around the Clock","m":"Konami","g":"S"},{"t":"Sumo Kitty","m":"","g":"S"},{"t":"The Great Spirit","m":"Aruze","g":"S"},{"t":"The Great Tiki","m":"Aruze","g":"S"},{"t":"Throne of Zinon","m":"IGT","g":"S"},{"t":"Ultimate X Poker (video poker)","m":"IGT","g":"S"},{"t":"Voodoo Jackpots","m":"","g":"S"},{"t":"Wolf Peak","m":"IGT","g":"S"},{"t":"Wu Wang Zhe","m":"IGT","g":"S"},{"t":"Zodiac Dragon","m":"IGT","g":"S"},{"t":"Zodiac Lion","m":"IGT","g":"S"},{"t":"88 Fortunes Emperor's Coins","m":"Light & Wonder","g":"L"},{"t":"Alien Heroes","m":"Sega Sammy","g":"L"},{"t":"Angel Blade: Kingdom of Ice","m":"Light & Wonder","g":"L"},{"t":"Aztec Adventure(s)","m":"","g":"L"},{"t":"Aztec Banner","m":"Incredible Technologies","g":"L"},{"t":"Aztec Chief","m":"AGS","g":"L"},{"t":"Aztec Vault","m":"Aristocrat","g":"L"},{"t":"Bier Bier Bier","m":"Ainsworth","g":"L"},{"t":"Big 5 Safari / Big 5 Cats","m":"","g":"L"},{"t":"Big Ocean Jackpots","m":"IGT","g":"L"},{"t":"Bigger Fu Cash Bats","m":"Aristocrat","g":"L"},{"t":"Blazin' Diamond","m":"Incredible Technologies","g":"L"},{"t":"Blazing X","m":"Light & Wonder","g":"L"},{"t":"Block Bonanza","m":"Aristocrat","g":"L"},{"t":"Blooming Penzai","m":"Velvix","g":"L"},{"t":"Bonus Builder","m":"Incredible Technologies","g":"L"},{"t":"Boost Blast","m":"Incredible Technologies","g":"L"},{"t":"Brave Firefighter","m":"Ainsworth","g":"L"},{"t":"Brian Christopher's World Cruise","m":"Gaming Arts","g":"L"},{"t":"Bubble Blast","m":"IGT","g":"L"},{"t":"Bubble Mania","m":"AGS","g":"L"},{"t":"Buffalo Cash","m":"","g":"L"},{"t":"Buffalo Instant Hit","m":"Aristocrat","g":"L"},{"t":"Buffalo Power Pay","m":"Aristocrat","g":"L"},{"t":"Cai Fu Journey","m":"Ainsworth","g":"L"},{"t":"Cai Fu Long","m":"","g":"L"},{"t":"Captains Quest","m":"Ainsworth","g":"L"},{"t":"Cash Burst","m":"Light & Wonder","g":"L"},{"t":"Cash Cano","m":"Aristocrat","g":"L"},{"t":"Cash Quest","m":"","g":"L"},{"t":"Cash Raccoons","m":"","g":"L"},{"t":"Cash Up Jackpots","m":"IGT","g":"L"},{"t":"Cash Wizard Magic Trio","m":"Light & Wonder","g":"L"},{"t":"Cashman Double Bingo","m":"Aristocrat","g":"L"},{"t":"Chili Charge","m":"Aristocrat","g":"L"},{"t":"Cleopatra's Vault","m":"Aristocrat","g":"L"},{"t":"Coin Catch Cove","m":"IGT","g":"L"},{"t":"Coin Combo","m":"Light & Wonder","g":"L"},{"t":"Colossal Titans","m":"IGT","g":"L"},{"t":"Congo Cash","m":"Sega Sammy","g":"L"},{"t":"Coyote Moon Deluxe","m":"IGT","g":"L"},{"t":"Crackin' Cash","m":"AGS","g":"L"},{"t":"Crush Conquest","m":"Everi","g":"L"},{"t":"Crush Dynasty","m":"Everi","g":"L"},{"t":"Crystal Star Deluxe","m":"","g":"L"},{"t":"Cyber Dragon","m":"Gaming Arts","g":"L"},{"t":"Dancing Drums: Golden Drums","m":"Light & Wonder","g":"L"},{"t":"Dancing Phoenix Soaring Dragon","m":"IGT","g":"L"},{"t":"Dawn of RA","m":"Aristocrat","g":"L"},{"t":"Diamond Blast","m":"","g":"L"},{"t":"Diamond Collector","m":"Incredible Technologies","g":"L"},{"t":"Diamond Tide Jungle","m":"IGT","g":"L"},{"t":"Diamonds & Devils Deluxe","m":"Light & Wonder","g":"L"},{"t":"Double Dragon","m":"Light & Wonder","g":"L"},{"t":"Double Stack Up Pays","m":"","g":"L"},{"t":"Dragon Flame","m":"IGT","g":"L"},{"t":"Dragon Jin Long JiN Bao","m":"Aristocrat","g":"L"},{"t":"Dragon Lanterns","m":"Aristocrat","g":"L"},{"t":"Dragon Lights Gold","m":"IGT","g":"L"},{"t":"Dragon Rush","m":"Incredible Technologies","g":"L"},{"t":"Dragon Spell","m":"IGT","g":"L"},{"t":"Dragon Sphere","m":"IGT","g":"L"},{"t":"Dragon Spin CrossLink","m":"Light & Wonder","g":"L"},{"t":"Dragon Unleashed","m":"Light & Wonder","g":"L"},{"t":"Dragons Orb Jackpots","m":"Konami","g":"L"},{"t":"Duo Fu Duo Cai Grand (Dragons / Ingotcha)","m":"Light & Wonder","g":"L"},{"t":"Eagle Ascension","m":"Aristocrat","g":"L"},{"t":"Easy Money Deluxe","m":"Light & Wonder","g":"L"},{"t":"Egyptian Gems","m":"Gaming Arts","g":"L"},{"t":"Egyptian Stars","m":"IGT","g":"L"},{"t":"Electro Max","m":"","g":"L"},{"t":"Elephant King","m":"IGT","g":"L"},{"t":"Epic Fortunes","m":"","g":"L"},{"t":"Epic Lion","m":"Light & Wonder","g":"L"},{"t":"Extreme Wild: Lanterns / Stars","m":"Incredible Technologies","g":"L"},{"t":"Fairy Hollow","m":"IGT","g":"L"},{"t":"Farmville","m":"Aristocrat","g":"L"},{"t":"Farmville Golden Harvest","m":"Aristocrat","g":"L"},{"t":"Fat Fortunes","m":"Light & Wonder","g":"L"},{"t":"Fire Wolf 2","m":"AGS","g":"L"},{"t":"Firecano","m":"","g":"L"},{"t":"Forest Dragons","m":"AGS","g":"L"},{"t":"Fortune Disc","m":"IGT","g":"L"},{"t":"Fortune Finders","m":"Gaming Arts","g":"L"},{"t":"Fortune Lanterns","m":"","g":"L"},{"t":"Fortune Link","m":"","g":"L"},{"t":"Fortune Magnet","m":"IGT","g":"L"},{"t":"Fortune Owl","m":"IGT","g":"L"},{"t":"Frankenstein Returns","m":"","g":"L"},{"t":"Freedom Luck","m":"Aristocrat","g":"L"},{"t":"Fu Dai Lian Lian (Boost)","m":"Aristocrat","g":"L"},{"t":"Fu Stacks","m":"Everi","g":"L"},{"t":"Fuse Blast","m":"","g":"L"},{"t":"Genie Unleashed","m":"AGS","g":"L"},{"t":"Gift of the Nile","m":"IGT","g":"L"},{"t":"Golden Dragon","m":"AGS","g":"L"},{"t":"Golden Gecko","m":"IGT","g":"L"},{"t":"Golden Messenger","m":"Konami","g":"L"},{"t":"Grand Cat Link","m":"IGT","g":"L"},{"t":"Green Machine Bingo","m":"Light & Wonder","g":"L"},{"t":"Guardians of Egypt","m":"IGT","g":"L"},{"t":"Guardians Of Giza","m":"","g":"L"},{"t":"Guardians Of The Aztec","m":"","g":"L"},{"t":"Happy Blessings","m":"","g":"L"},{"t":"Heart Frenzy","m":"","g":"L"},{"t":"Hexbreaker / Hexbreak3r","m":"IGT","g":"L"},{"t":"Hold n Gold","m":"Incredible Technologies","g":"L"},{"t":"Honey Bomb","m":"Bluberi","g":"L"},{"t":"Honey Bucks","m":"IGT","g":"L"},{"t":"Hong Hong Huo Huo Link","m":"Light & Wonder","g":"L"},{"t":"HooDoo Link","m":"IGT","g":"L"},{"t":"Hyper Orbs","m":"Incredible Technologies","g":"L"},{"t":"Imperial Fortunes","m":"AGS","g":"L"},{"t":"Inca Empress","m":"Ainsworth","g":"L"},{"t":"Indian Motorcycle","m":"Ainsworth","g":"L"},{"t":"Jackpot Catcher","m":"Aristocrat","g":"L"},{"t":"Jackpot Party","m":"WMS","g":"L"},{"t":"Jade Monkey Deluxe","m":"Light & Wonder","g":"L"},{"t":"Ji Ji Fu","m":"Aruze","g":"L"},{"t":"Jie Jie Gao Sheng","m":"Ainsworth","g":"L"},{"t":"Jin Ji Bao Xi Grand","m":"Light & Wonder","g":"L"},{"t":"Joe Blow (Diamonds / Gold)","m":"Aristocrat","g":"L"},{"t":"Knock Knock Guardians","m":"AGS","g":"L"},{"t":"Kraken Unleashed","m":"Light & Wonder","g":"L"},{"t":"Legend of the 3x 2x Phoenix","m":"IGT","g":"L"},{"t":"Let's Spin","m":"Gaming Arts","g":"L"},{"t":"Let's Spin Vegas","m":"Gaming Arts","g":"L"},{"t":"Life of Luxury Hot Diamonds","m":"Light & Wonder","g":"L"},{"t":"Lightning 10 Year Storm","m":"","g":"L"},{"t":"Lightning and the Thunder","m":"","g":"L"},{"t":"Lightning Wilds","m":"Everi","g":"L"},{"t":"Lil Red","m":"","g":"L"},{"t":"Loaded Up Riches: Pots","m":"","g":"L"},{"t":"Lucky Buddha","m":"IGT","g":"L"},{"t":"Lucky Empress","m":"Ainsworth","g":"L"},{"t":"Lucky Larry's Lobstermania 4 Link","m":"IGT","g":"L"},{"t":"Lucky Larry's Lobstermania Deluxe","m":"IGT","g":"L"},{"t":"Lucky Wealth Cat","m":"IGT","g":"L"},{"t":"Luckymon Evolutions","m":"","g":"L"},{"t":"Magic Treasures Lock & Respin","m":"","g":"L"},{"t":"Magic Wishes","m":"IGT","g":"L"},{"t":"Mammoth Legend","m":"Bluberi","g":"L"},{"t":"Master Da Dang Jia","m":"Light & Wonder","g":"L"},{"t":"Master Fuwa","m":"","g":"L"},{"t":"Mighty Cash Spins","m":"","g":"L"},{"t":"Mining Mayhem Gold","m":"AGS","g":"L"},{"t":"Miss Kitty Wild Ride","m":"Aristocrat","g":"L"},{"t":"Money Hits","m":"","g":"L"},{"t":"Money in the Bank","m":"Konami","g":"L"},{"t":"Money Island","m":"","g":"L"},{"t":"Money Storm Deluxe","m":"IGT","g":"L"},{"t":"Moon Spirit","m":"IGT","g":"L"},{"t":"Multi Win 7","m":"","g":"L"},{"t":"New Years Parade","m":"Light & Wonder","g":"L"},{"t":"Nights Dream Wheel","m":"","g":"L"},{"t":"Ocean Magic Bubble Boost","m":"IGT","g":"L"},{"t":"Ocean Magic Reels","m":"IGT","g":"L"},{"t":"Ocean Magic Ultra","m":"IGT","g":"L"},{"t":"Orb Lock Dragon","m":"Everi","g":"L"},{"t":"Palace of Wonders","m":"","g":"L"},{"t":"Panda's Treasure","m":"Konami","g":"L"},{"t":"Panthers Throne","m":"","g":"L"},{"t":"Payday","m":"","g":"L"},{"t":"Pegasus Banner","m":"Incredible Technologies","g":"L"},{"t":"Penguin Palace","m":"AGS","g":"L"},{"t":"Penguin's Treasure","m":"","g":"L"},{"t":"Phoenix 888 Dragon","m":"AGS","g":"L"},{"t":"Phoenix Cash","m":"","g":"L"},{"t":"Piggy Bankin'","m":"Light & Wonder","g":"L"},{"t":"Piggy Blessings","m":"","g":"L"},{"t":"Piggy Parada","m":"","g":"L"},{"t":"Pillars of Cash","m":"AGS","g":"L"},{"t":"Pinwheel Prizes","m":"Incredible Technologies","g":"L"},{"t":"Pirate's Treasure","m":"Konami","g":"L"},{"t":"Pots O' Luck","m":"Incredible Technologies","g":"L"},{"t":"Power Push: Shiseijuu Fortunes","m":"Incredible Technologies","g":"L"},{"t":"Prize Pool","m":"Incredible Technologies","g":"L"},{"t":"Progressive Free Games","m":"IGT","g":"L"},{"t":"Pub Series","m":"Gaming Arts","g":"L"},{"t":"Quick Hit: Ultra Pays","m":"Light & Wonder","g":"L"},{"t":"Quick Spin Mai Tai Money","m":"Ainsworth","g":"L"},{"t":"Red Silk","m":"AGS","g":"L"},{"t":"Reef of Riches","m":"IGT","g":"L"},{"t":"Reel Climb","m":"Aristocrat","g":"L"},{"t":"Rich Little Hens World Class","m":"Light & Wonder","g":"L"},{"t":"Rich Little Piggies: Fat N' Happy","m":"Light & Wonder","g":"L"},{"t":"Rich Little Piggies: World Class","m":"Light & Wonder","g":"L"},{"t":"Rich Little Sheep","m":"Light & Wonder","g":"L"},{"t":"Rising Diamond(s)","m":"Konami","g":"L"},{"t":"Rising Link","m":"","g":"L"},{"t":"Rising Phoenix","m":"IGT","g":"L"},{"t":"River Dragons","m":"AGS","g":"L"},{"t":"Rubies Instant Hit","m":"Aristocrat","g":"L"},{"t":"Sacred Deer","m":"Light & Wonder","g":"L"},{"t":"Samurai Destiny","m":"","g":"L"},{"t":"Samurai Dynasty","m":"Incredible Technologies","g":"L"},{"t":"Scarab Link","m":"IGT","g":"L"},{"t":"Screaming Mansion","m":"","g":"L"},{"t":"Sea Story","m":"","g":"L"},{"t":"Show me the Piggy","m":"","g":"L"},{"t":"Silver Dollar Shootout","m":"","g":"L"},{"t":"Spartacus","m":"Light & Wonder","g":"L"},{"t":"Spells 'N Whistles","m":"IGT","g":"L"},{"t":"Sphinx 4D","m":"IGT","g":"L"},{"t":"SPY VS SPY","m":"Light & Wonder","g":"L"},{"t":"Sun of Ra","m":"Aristocrat","g":"L"},{"t":"Super Bowl Jackpots","m":"Aristocrat","g":"L"},{"t":"Super Burst Cartin' Gold","m":"","g":"L"},{"t":"Super Push: Firebird Festival","m":"","g":"L"},{"t":"Super Sally's Shrimpmania 4 Link","m":"IGT","g":"L"},{"t":"Super Sally's Shrimpmania Treasure Trio","m":"","g":"L"},{"t":"Super Winning Streak","m":"Light & Wonder","g":"L"},{"t":"Sure Fire Frenzy Link","m":"","g":"L"},{"t":"Sure Fire Jackpots (Link)","m":"Bluberi","g":"L"},{"t":"Sword of Destiny: Fire Warrior","m":"Light & Wonder","g":"L"},{"t":"Temple Falls","m":"Incredible Technologies","g":"L"},{"t":"The Brave Spirit","m":"","g":"L"},{"t":"The Bride of Frankenstein","m":"Light & Wonder","g":"L"},{"t":"Thor's Thunder","m":"Gaming Arts","g":"L"},{"t":"Thunder Cash","m":"","g":"L"},{"t":"Tian Ci Jin Lu","m":"Aristocrat","g":"L"},{"t":"Tic Tac Go","m":"Gaming Arts","g":"L"},{"t":"Tigers Throne","m":"","g":"L"},{"t":"Timberwolf Diamond","m":"","g":"L"},{"t":"Top Up Fortunes","m":"Sega Sammy","g":"L"},{"t":"Treasure Blast","m":"IGT","g":"L"},{"t":"Treasure Box","m":"IGT","g":"L"},{"t":"Treasure Hunter","m":"Bluberi","g":"L"},{"t":"Trials of Atlantis","m":"IGT","g":"L"},{"t":"Triple Treasure Pot","m":"Aruze","g":"L"},{"t":"Ultimate Choice Jackpots","m":"","g":"L"},{"t":"Ultimate Fire Link Cash Falls","m":"Light & Wonder","g":"L"},{"t":"Ultimate Rise Infinite: Astro Blazer 1960","m":"","g":"L"},{"t":"Ultimate Screaming Links","m":"Lightning Gaming","g":"L"},{"t":"Ultimate X Poker","m":"","g":"L"},{"t":"Ultra Rush Gold","m":"Incredible Technologies","g":"L"},{"t":"Ultra Rush Gold X","m":"Incredible Technologies","g":"L"},{"t":"Up Shot","m":"Ainsworth","g":"L"},{"t":"Volcanic Sevens","m":"","g":"L"},{"t":"Whales of Cash Ultimate Jackpots","m":"Aristocrat","g":"L"},{"t":"What the Duck","m":"Konami","g":"L"},{"t":"Wheel Frenzy","m":"","g":"L"},{"t":"Wheel of Fortune 4D Collector's Edition","m":"IGT","g":"L"},{"t":"Wheel of Fortune High Roller","m":"IGT","g":"L"},{"t":"Wheel of Fortune High Roller Respin","m":"","g":"L"},{"t":"Wheel of Fortune Wild Boost","m":"IGT","g":"L"},{"t":"Wheel of Fortune Wild Spin","m":"IGT","g":"L"},{"t":"Wild Explosion","m":"Aruze","g":"L"},{"t":"Wild Force","m":"Aruze","g":"L"},{"t":"Wild Pile-Up","m":"Aruze","g":"L"},{"t":"Wild Pirates","m":"IGT","g":"L"},{"t":"Winning Wings","m":"","g":"L"},{"t":"Winter of the Dragons","m":"AGS","g":"L"},{"t":"Wish Mistress","m":"IGT","g":"L"},{"t":"Wizard of Oz Over the Rainbow","m":"Light & Wonder","g":"L"},{"t":"Wizard of Oz: Follow the Yellow Brick Road","m":"Light & Wonder","g":"L"},{"t":"Wizard Riches","m":"IGT","g":"L"},{"t":"Wo Shu Sky Spin","m":"Incredible Technologies","g":"L"},{"t":"Wolf Queen","m":"AGS","g":"L"},{"t":"Wolf Ridge","m":"IGT","g":"L"},{"t":"Wu Da Jiang","m":"IGT","g":"L"},{"t":"Wu Jin Pen","m":"Light & Wonder","g":"L"},{"t":"Wu Wu Coins","m":"","g":"L"},{"t":"Ying Cai Shen","m":"IGT","g":"L"},{"t":"Zodiac Dragon Cash on Reels","m":"IGT","g":"L"},{"t":"Zodiac Lion Cash on Reels","m":"IGT","g":"L"},{"t":"Zorro: Power of Z","m":"Aristocrat","g":"L"},{"t":"Zorros Wild Ride","m":"Aristocrat","g":"L"},{"t":"88 Fortunes","m":"Light & Wonder","g":"X"},{"t":"Coin Trio","m":"various","g":"X"},{"t":"Dancing Drums","m":"Light & Wonder","g":"X"},{"t":"Dollar Storm","m":"Aristocrat","g":"X"},{"t":"Dragon Link","m":"Aristocrat","g":"X"},{"t":"Fu Dai Lian Lian","m":"various","g":"X"},{"t":"Huff N' Even More Puff","m":"Light & Wonder","g":"X"},{"t":"Huff N' More Puff","m":"Light & Wonder","g":"X"},{"t":"Huff N' Puff (original)","m":"Light & Wonder","g":"X"},{"t":"Lightning Link","m":"Aristocrat","g":"X"},{"t":"Lock It Link","m":"various","g":"X"},{"t":"Rakin' Bacon","m":"various","g":"X"}]</script>
+<script>
+(function () {
+  "use strict";
+  var GROUPS = { P: "Priority", M: "Must-hit-by", C: "Counter game", S: "Second tier", L: "On AP lists", X: "Cosmetic, skip", U: "Added by you" };
+  var LS_KEY = "slot-floor-checklist-v1";
+  var MAX = 8;
+
+  var catalog = JSON.parse(document.getElementById("catalog").textContent);
+  function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+  function idOf(title) { return norm(title).slice(0, 80) || "untitled"; }
+  catalog.forEach(function (c) { c.k = norm(c.t); c.id = idOf(c.t); });
+
+  var q = document.getElementById("q");
+  var results = document.getElementById("results");
+  var loggedEl = document.getElementById("logged");
+  var loggedHead = document.getElementById("loggedHead");
+  var statusEl = document.getElementById("status");
+  var hint = document.getElementById("hint");
+  var msg = document.getElementById("msg");
+
+  // entries: id -> { title, maker, group, smoking, nonSmoking, custom }
+  var entries = {};
+  var db = null;
+  var saveState = "on this phone";
+
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") entries = o; }
+    } catch (e) { /* storage unavailable: carry on in memory */ }
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(entries)); } catch (e) { /* ignore */ }
+  }
+
+  function setStatus() {
+    var n = Object.keys(entries).length;
+    statusEl.textContent = n + " logged \u00b7 saved " + saveState;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function makeRow(item, isAdd) {
+    var entry = entries[item.id] || {};
+    var li = el("li", "row");
+    var info = el("div", "info");
+    info.appendChild(el("div", "name", isAdd ? "Add \u201c" + item.t + "\u201d" : item.t));
+    var meta = el("div", "meta");
+    meta.appendChild(el("span", "chip " + item.g, GROUPS[item.g] || item.g));
+    if (item.m) meta.appendChild(el("span", null, item.m));
+    info.appendChild(meta);
+    li.appendChild(info);
+    var btns = el("div", "btns");
+    [["smoking", "Smoking"], ["nonSmoking", "Non-smoking"]].forEach(function (pair) {
+      var b = el("button", null, pair[1]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", entry[pair[0]] ? "true" : "false");
+      b.addEventListener("click", function () { toggle(item, pair[0]); });
+      btns.appendChild(b);
+    });
+    li.appendChild(btns);
+    return li;
+  }
+
+  function search(text) {
+    var tokens = String(text).toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+    if (!tokens.length || tokens.join("").length < 2) return null;
+    var whole = tokens.join("");
+    var scored = [];
+    function consider(c) {
+      for (var i = 0; i < tokens.length; i++) if (c.k.indexOf(tokens[i]) < 0) return;
+      var s = c.k === whole ? 0 : c.k.indexOf(whole) === 0 ? 1 : c.k.indexOf(tokens[0]) === 0 ? 2 : 3;
+      scored.push([s, c]);
+    }
+    catalog.forEach(consider);
+    Object.keys(entries).forEach(function (id) {
+      var e = entries[id];
+      if (e.custom) consider({ t: e.title, m: e.maker || "", g: "U", k: norm(e.title), id: id });
+    });
+    scored.sort(function (a, b) { return a[0] - b[0]; });
+    return { list: scored.slice(0, MAX).map(function (x) { return x[1]; }), exact: scored.length > 0 && scored[0][0] === 0, more: scored.length - MAX };
+  }
+
+  function renderResults() {
+    results.textContent = "";
+    var text = q.value.trim();
+    var r = search(text);
+    if (!r) { hint.hidden = false; hint.textContent = "Type two letters to narrow the list, then tap where the game is. The box clears for the next one."; return; }
+    r.list.forEach(function (c) { results.appendChild(makeRow(c, false)); });
+    if (!r.exact && text.length >= 3) {
+      results.appendChild(makeRow({ t: text, m: "", g: "U", id: idOf(text) }, true));
+    }
+    if (r.more > 0) { hint.hidden = false; hint.textContent = r.more + " more match. Keep typing to narrow."; }
+    else if (!r.list.length) { hint.hidden = false; hint.textContent = "Not on the list. Tap where it is to add it."; }
+    else hint.hidden = true;
+  }
+
+  function renderLogged() {
+    loggedEl.textContent = "";
+    var ids = Object.keys(entries).sort(function (a, b) { return (entries[b].updated || 0) - (entries[a].updated || 0); });
+    loggedHead.hidden = !ids.length;
+    ids.forEach(function (id) {
+      var e = entries[id];
+      loggedEl.appendChild(makeRow({ t: e.title, m: e.maker || "", g: e.group || "U", id: id }, false));
+    });
+    setStatus();
+  }
+
+  function toggle(item, field) {
+    var cur = entries[item.id];
+    var e = cur ? Object.assign({}, cur) : { title: item.t, maker: item.m || "", group: item.g, smoking: false, nonSmoking: false, custom: item.g === "U" };
+    e[field] = !e[field];
+    e.updated = Date.now();
+    var gone = !e.smoking && !e.nonSmoking;
+    if (gone) delete entries[item.id]; else entries[item.id] = e;
+    saveLocal();
+    if (db) {
+      var ref = db.doc("floor/" + item.id);
+      var p = gone ? ref.delete() : ref.set(e);
+      Promise.resolve(p).catch(function () { saveState = "on this phone only"; setStatus(); });
+    }
+    msg.textContent = gone ? "Removed " + e.title + "." : "Logged " + e.title + ": " + [e.smoking ? "smoking" : "", e.nonSmoking ? "non-smoking" : ""].filter(Boolean).join(" and ") + ".";
+    q.value = "";
+    renderResults();
+    renderLogged();
+    q.focus();
+  }
+
+  function exportText() {
+    var ids = Object.keys(entries).sort(function (a, b) { return entries[a].title.localeCompare(entries[b].title); });
+    return ["Title\tSmoking\tNon-smoking\tAdded"].concat(ids.map(function (id) {
+      var e = entries[id];
+      return [e.title, e.smoking ? "Y" : "", e.nonSmoking ? "Y" : "", e.custom ? "Y" : ""].join("\t");
+    })).join("\n");
+  }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = exportText();
+    try {
+      navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied " + Object.keys(entries).length + " titles. Paste them into the chat."; },
+        function () { msg.textContent = "Copy was blocked. Your list is saved; ask Claude to read it from the page."; });
+    } catch (e) { msg.textContent = "Copy was blocked. Your list is saved; ask Claude to read it from the page."; }
+  });
+
+  q.addEventListener("input", renderResults);
+
+  function start(saved) {
+    loadLocal();
+    if (saved && typeof saved.q === "string") q.value = saved.q;
+    renderResults();
+    renderLogged();
+  }
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(function () { return { q: q.value }; });
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+
+  // Shared save: light up when the database answers; the phone copy keeps working without it.
+  if (window.claude && window.claude.use) {
+    window.claude.use("db").then(function (d) {
+      if (!d) return;
+      db = d;
+      var timer = setTimeout(function () { saveState = "on this phone"; setStatus(); }, 10000);
+      d.collection("floor").onSnapshot(function (snap) {
+        clearTimeout(timer);
+        if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;
+        var remote = {};
+        snap.docs.forEach(function (doc) { var v = doc.data(); if (v && v.title) remote[doc.id || idOf(v.title)] = Object.assign({}, v); });
+        var fresh = !(snap.metadata && snap.metadata.fromCache);
+        // Push anything logged on this phone that the database does not have yet, then adopt the database copy.
+        if (fresh) {
+          Object.keys(entries).forEach(function (id) {
+            if (!remote[id]) { remote[id] = entries[id]; Promise.resolve(d.doc("floor/" + id).set(entries[id])).catch(function () {}); }
+          });
+          entries = remote;
+          saveLocal();
+          saveState = "to your account";
+          if (document.activeElement !== q || !q.value) renderResults();
+          renderLogged();
+        }
+      }, function () { clearTimeout(timer); saveState = "on this phone only"; setStatus(); });
+    }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>

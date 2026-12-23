@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slot floor checklist</title>
+<meta name="claude:search" content="A phone checklist for recording which slot machine titles are on a casino floor. Type a few letters to narrow a list of about 380 titles, then tap Smoking or Non-smoking to log where the game is; a title that is not listed can be added from what was typed. Logged titles are saved and can be copied out as text. Also called a floor walk list or slot inventory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one column, search pinned at the top, at most eight matches below it, so nothing scrolls while walking. */
+:root {
+  --bg: #f3f4f1;
+  --surface: #ffffff;
+  --ink: #1b2420;
+  --muted: #5f6b65;
+  --line: #d5dad5;
+  --accent: #0f6e5c;
+  --accent-ink: #ffffff;
+  --warn: #9a5b00;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121715; --surface: #1c2320; --ink: #e9eeea; --muted: #9aa8a1;
+    --line: #313b36; --accent: #4fc3a8; --accent-ink: #06231c; --warn: #e0a64a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1c2320; --ink: #e9eeea; --muted: #9aa8a1;
+  --line: #313b36; --accent: #4fc3a8; --accent-ink: #06231c; --warn: #e0a64a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.35;
+}
+main { max-width: 560px; margin: 0 auto; padding: 12px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--font-display); font-size: 20px; margin: 0; text-wrap: balance; }
+#status { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+#q {
+  width: 100%; font: inherit; font-size: 20px; padding: 14px; color: var(--ink);
+  background: var(--surface); border: 2px solid var(--line); border-radius: 10px;
+}
+#q:focus { outline: none; border-color: var(--accent); }
+ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+li.row {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px 10px; display: flex; align-items: center; gap: 10px;
+}
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.name { font-weight: 700; overflow-wrap: anywhere; }
+.meta { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 13px; }
+.chip.P, .chip.M { border-color: var(--accent); color: var(--accent); }
+.chip.X { border-color: var(--warn); color: var(--warn); }
+.btns { display: flex; gap: 6px; flex: none; }
+button {
+  font: inherit; cursor: pointer; border-radius: 8px; border: 2px solid var(--line);
+  background: transparent; color: var(--ink); padding: 12px 8px; min-height: 48px;
+}
+.btns button { font-weight: 700; font-size: 14px; padding: 8px 10px; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hint { color: var(--muted); font-size: 15px; margin: 0; }
+h2 { font-size: 15px; margin: 8px 0 0; color: var(--muted); font-weight: 700; }
+#tools { display: flex; gap: 8px; flex-wrap: wrap; }
+#tools button { padding: 10px 14px; }
+#msg { font-size: 14px; color: var(--muted); min-height: 1.35em; margin: 0; }
+@media (prefers-reduced-motion: no-preference) { button { transition: background-color .12s, border-color .12s; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Slot floor checklist</h1>
+    <div id="status" aria-live="polite">0 logged</div>
+  </header>
+  <input id="q" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+         placeholder="Type a game name" aria-label="Game name">
+  <p class="hint" id="hint">Type two letters to narrow the list, then tap where the game is. The box clears for the next one.</p>
+  <ul id="results"></ul>
+  <h2 id="loggedHead" hidden>Logged so far</h2>
+  <ul id="logged"></ul>
+  <div id="tools">
+    <button id="copy" type="button">Copy logged list</button>
+  </div>
+  <p id="msg" aria-live="polite"></p>
+</main>
+
+<script id="catalog" type="application/json">__CATALOG__</script>
+<script>
+(function () {
+  "use strict";
+  var GROUPS = { P: "Priority", M: "Must-hit-by", C: "Counter game", S: "Second tier", L: "On AP lists", X: "Cosmetic, skip", U: "Added by you" };
+  var LS_KEY = "slot-floor-checklist-v1";
+  var MAX = 8;
+
+  var catalog = JSON.parse(document.getElementById("catalog").textContent);
+  function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+  function idOf(title) { return norm(title).slice(0, 80) || "untitled"; }
+  catalog.forEach(function (c) { c.k = norm(c.t); c.id = idOf(c.t); });
+
+  var q = document.getElementById("q");
+  var results = document.getElementById("results");
+  var loggedEl = document.getElementById("logged");
+  var loggedHead = document.getElementById("loggedHead");
+  var statusEl = document.getElementById("status");
+  var hint = document.getElementById("hint");
+  var msg = document.getElementById("msg");
+
+  // entries: id -> { title, maker, group, smoking, nonSmoking, custom }
+  var entries = {};
+  var db = null;
+  var saveState = "on this phone";
+
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") entries = o; }
+    } catch (e) { /* storage unavailable: carry on in memory */ }
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(entries)); } catch (e) { /* ignore */ }
+  }
+
+  function setStatus() {
+    var n = Object.keys(entries).length;
+    statusEl.textContent = n + " logged \u00b7 saved " + saveState;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function makeRow(item, isAdd) {
+    var entry = entries[item.id] || {};
+    var li = el("li", "row");
+    var info = el("div", "info");
+    info.appendChild(el("div", "name", isAdd ? "Add \u201c" + item.t + "\u201d" : item.t));
+    var meta = el("div", "meta");
+    meta.appendChild(el("span", "chip " + item.g, GROUPS[item.g] || item.g));
+    if (item.m) meta.appendChild(el("span", null, item.m));
+    info.appendChild(meta);
+    li.appendChild(info);
+    var btns = el("div", "btns");
+    [["smoking", "Smoking"], ["nonSmoking", "Non-smoking"]].forEach(function (pair) {
+      var b = el("button", null, pair[1]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", entry[pair[0]] ? "true" : "false");
+      b.addEventListener("click", function () { toggle(item, pair[0]); });
+      btns.appendChild(b);
+    });
+    li.appendChild(btns);
+    return li;
+  }
+
+  function search(text) {
+    var tokens = String(text).toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+    if (!tokens.length || tokens.join("").length < 2) return null;
+    var whole = tokens.join("");
+    var scored = [];
+    function consider(c) {
+      for (var i = 0; i < tokens.length; i++) if (c.k.indexOf(tokens[i]) < 0) return;
+      var s = c.k === whole ? 0 : c.k.indexOf(whole) === 0 ? 1 : c.k.indexOf(tokens[0]) === 0 ? 2 : 3;
+      scored.push([s, c]);
+    }
+    catalog.forEach(consider);
+    Object.keys(entries).forEach(function (id) {
+      var e = entries[id];
+      if (e.custom) consider({ t: e.title, m: e.maker || "", g: "U", k: norm(e.title), id: id });
+    });
+    scored.sort(function (a, b) { return a[0] - b[0]; });
+    return { list: scored.slice(0, MAX).map(function (x) { return x[1]; }), exact: scored.length > 0 && scored[0][0] === 0, more: scored.length - MAX };
+  }
+
+  function renderResults() {
+    results.textContent = "";
+    var text = q.value.trim();
+    var r = search(text);
+    if (!r) { hint.hidden = false; hint.textContent = "Type two letters to narrow the list, then tap where the game is. The box clears for the next one."; return; }
+    r.list.forEach(function (c) { results.appendChild(makeRow(c, false)); });
+    if (!r.exact && text.length >= 3) {
+      results.appendChild(makeRow({ t: text, m: "", g: "U", id: idOf(text) }, true));
+    }
+    if (r.more > 0) { hint.hidden = false; hint.textContent = r.more + " more match. Keep typing to narrow."; }
+    else if (!r.list.length) { hint.hidden = false; hint.textContent = "Not on the list. Tap where it is to add it."; }
+    else hint.hidden = true;
+  }
+
+  function renderLogged() {
+    loggedEl.textContent = "";
+    var ids = Object.keys(entries).sort(function (a, b) { return (entries[b].updated || 0) - (entries[a].updated || 0); });
+    loggedHead.hidden = !ids.length;
+    ids.forEach(function (id) {
+      var e = entries[id];
+      loggedEl.appendChild(makeRow({ t: e.title, m: e.maker || "", g: e.group || "U", id: id }, false));
+    });
+    setStatus();
+  }
+
+  function toggle(item, field) {
+    var cur = entries[item.id];
+    var e = cur ? Object.assign({}, cur) : { title: item.t, maker: item.m || "", group: item.g, smoking: false, nonSmoking: false, custom: item.g === "U" };
+    e[field] = !e[field];
+    e.updated = Date.now();
+    var gone = !e.smoking && !e.nonSmoking;
+    if (gone) delete entries[item.id]; else entries[item.id] = e;
+    saveLocal();
+    if (db) {
+      var ref = db.doc("floor/" + item.id);
+      var p = gone ? ref.delete() : ref.set(e);
+      Promise.resolve(p).catch(function () { saveState = "on this phone only"; setStatus(); });
+    }
+    msg.textContent = gone ? "Removed " + e.title + "." : "Logged " + e.title + ": " + [e.smoking ? "smoking" : "", e.nonSmoking ? "non-smoking" : ""].filter(Boolean).join(" and ") + ".";
+    q.value = "";
+    renderResults();
+    renderLogged();
+    q.focus();
+  }
+
+  function exportText() {
+    var ids = Object.keys(entries).sort(function (a, b) { return entries[a].title.localeCompare(entries[b].title); });
+    return ["Title\tSmoking\tNon-smoking\tAdded"].concat(ids.map(function (id) {
+      var e = entries[id];
+      return [e.title, e.smoking ? "Y" : "", e.nonSmoking ? "Y" : "", e.custom ? "Y" : ""].join("\t");
+    })).join("\n");
+  }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = exportText();
+    try {
+      navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied " + Object.keys(entries).length + " titles. Paste them into the chat."; },
+        function () { msg.textContent = "Copy was blocked. Your list is saved; ask Claude to read it from the page."; });
+    } catch (e) { msg.textContent = "Copy was blocked. Your list is saved; ask Claude to read it from the page."; }
+  });
+
+  q.addEventListener("input", renderResults);
+
+  function start(saved) {
+    loadLocal();
+    if (saved && typeof saved.q === "string") q.value = saved.q;
+    renderResults();
+    renderLogged();
+  }
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(function () { return { q: q.value }; });
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+
+  // Shared save: light up when the database answers; the phone copy keeps working without it.
+  if (window.claude && window.claude.use) {
+    window.claude.use("db").then(function (d) {
+      if (!d) return;
+      db = d;
+      var timer = setTimeout(function () { saveState = "on this phone"; setStatus(); }, 10000);
+      d.collection("floor").onSnapshot(function (snap) {
+        clearTimeout(timer);
+        if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;
+        var remote = {};
+        snap.docs.forEach(function (doc) { var v = doc.data(); if (v && v.title) remote[doc.id || idOf(v.title)] = Object.assign({}, v); });
+        var fresh = !(snap.metadata && snap.metadata.fromCache);
+        // Push anything logged on this phone that the database does not have yet, then adopt the database copy.
+        if (fresh) {
+          Object.keys(entries).forEach(function (id) {
+            if (!remote[id]) { remote[id] = entries[id]; Promise.resolve(d.doc("floor/" + id).set(entries[id])).catch(function () {}); }
+          });
+          entries = remote;
+          saveLocal();
+          saveState = "to your account";
+          if (document.activeElement !== q || !q.value) renderResults();
+          renderLogged();
+        }
+      }, function () { clearTimeout(timer); saveState = "on this phone only"; setStatus(); });
+    }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
