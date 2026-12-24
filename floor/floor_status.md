@@ -1,0 +1,46 @@
+# Floor status after the first walk (24 Dec 2026)
+
+59 distinct titles logged. Sources and quotes are in `research_notes/Floor titles advantage play gaps/`.
+Every entry number below is a community rule of thumb or a derived estimate, and assumes about a 90% return setting unless stated. None is verified for this casino.
+
+## Scout these (true stored state)
+
+| Title | Area | What to look for | Entry | Exit | Worst-case cost |
+|---|---|---|---|---|---|
+| Buffalo Link (Aristocrat) | Non-smoking | Buffalo-head counter, held separately for each denomination and bet (25 in all) | Published: 1,300 to 1,600 depending on source and bet; 1,375 is the single most-quoted number. Must hit by 1,800 | When the feature triggers | (1,800 − counter) ÷ 1.7 spins |
+| Phoenix Link (Aristocrat) | Smoking | Counter per bet and denomination; must hit by 1,888; resets to a random value, so a high counter is not a long drought | None published free. Derived estimate 1,560 to 1,760 (matching Buffalo Link's remaining spins; low confidence) | When the free Hold & Spin triggers | (1,888 − counter) ÷ 1.1 spins |
+| Lightning 10 Year Storm (Aristocrat) | Non-smoking | A Lightning counter in the top right corner, per bet and denomination; described as a Phoenix Link redesign with a must-hit-by counter | None published. Ceiling, reset and climb rate need the help screen | When the Hold & Spin triggers | Unknown until the ceiling is read |
+| Huff N' Puff: We've Had Enuff (Light & Wonder) | Both | A reel with a live three-spin countdown and most of its positions already framed; check every bet and denomination | None published free. Avoid reels marked "Last Spin" | When the target reel finishes | At most three spins per live reel |
+| Cash Wizard Magic Trio (Light & Wonder) | Non-smoking | A reel one spot from full with timer left (cash locks with a three-spin timer; filling the reel collects it) | None published free | When the timer expires or the reel collects | A few spins |
+
+## Check once on the machine
+
+| Title | Area | What to check |
+|---|---|---|
+| Buffalo Link Collection | Smoking | Exact title on the glass, the games in its menu, and whether a buffalo-head count sits above reel 5. If yes, treat as Buffalo Link (the Lightning version may need higher entries) |
+| Quick Strike (Konami) | Non-smoking | A printed "must hit by" amount beside the progressive meters |
+| Multiplay Supercharged 7s (probably Ainsworth) | Smoking | A printed "must hit by" amount |
+| Lobstermania Ultimate Treasure | Smoking | Awards sitting above reels 2 to 4 (that would make it Lobstermania 4 Link, documented as persistent) |
+| Triple Blast from Planet Moolah | Smoking | A "Max Plays" number on the bet pad |
+| Huff N' Lots of Puff | Non-smoking | Held frames with a spin counter above the reels |
+| Money Mania (IGT) | Smoking | Whether locked reels stay between spins; any stated must-hit-by |
+| Fu Dai Lian Lian "Extreme" | Smoking | Exact title; jewels inside the bags would mean the Boost version, which has true state |
+| Screaming Links Great Balls of Fire | Smoking | Any counter with a stated ceiling |
+
+## Identify (note the maker's logo)
+
+Lotus Link, Karma Kat, Emperor's Throne, Double Buffalo, Fortune Frenzy, Hot Hit, Lucky Trio Lotus, Money Bull, and the exact names of "Wolf Run Super Moon" (closest real title: Wolf Run Wild Moon) and "Crazy Dragons Den / Empire".
+
+## Ignore
+
+- **Cosmetic, from the rules screen as quoted by an AP site:** Samurai 888 Katsumi, Mystery of the Lamp, Bao Bao Riches. Jackpot Carnival's progressives are reported never to reach positive value.
+- **Cosmetic per analysts:** 88 Fortunes, Dancing Drums Prosperity, Dancing Drums Dragon, Spooky Link, Whitney Houston.
+- **Probably cosmetic, inferred from a sibling game:** Piggy Bankin' Break In, Hot Hot Flaming Pots, Timber Jack Going Wilder, Buffalo Mega Stampede, House of the Dragon, Piggy Pennies.
+- **Hold-and-spin link games with nothing to read:** Dragon Link, Dragon Link Golden Century, Lightning Dollar Link, Double Money Link, Ultimate Fire Link (Glacier Gold, Power 4, Ultra Bank).
+- **No AP coverage, lean none (glance for a printed ceiling only):** Railroad Riches Link, Railroad Riches Outlaw, Crazy Lock, Thunder Empire.
+- **Nothing carries between players:** Buffalo Gold Collection, Buffalo Gold Wheels of Reward, Chief Buffalo, Cash Machine, Black Diamond, Colossal Diamonds, Lobstermania 2, Lunar Queen.
+
+## Two floor tests for any game
+
+1. Switch bet levels. If nothing on screen changes, it is likely cosmetic.
+2. Read the last rules page for "has no effect on game play" or "for presentation only".
