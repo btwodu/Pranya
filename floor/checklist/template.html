@@ -164,14 +164,52 @@ h2 { font-size: 15px; margin: 8px 0 0; color: var(--muted); font-weight: 700; }
     return li;
   }
 
+  // Smallest edit distance between the typed token and any prefix of the word, so a typo still matches while typing.
+  function prefixDistance(tok, word) {
+    var prev = [], prev2 = null, cur, i, j;
+    for (j = 0; j <= word.length; j++) prev[j] = j;
+    for (i = 1; i <= tok.length; i++) {
+      cur = [i];
+      for (j = 1; j <= word.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (tok.charCodeAt(i - 1) === word.charCodeAt(j - 1) ? 0 : 1));
+        // Two letters swapped counts as one typo.
+        if (prev2 && i > 1 && j > 1 && tok.charCodeAt(i - 1) === word.charCodeAt(j - 2) && tok.charCodeAt(i - 2) === word.charCodeAt(j - 1)) {
+          cur[j] = Math.min(cur[j], prev2[j - 2] + 1);
+        }
+      }
+      prev2 = prev;
+      prev = cur;
+    }
+    return Math.min.apply(null, prev);
+  }
+  // Typos allowed: none under 4 letters, one for 4 to 7, two for 8 or more. Returns the distance, or -1 for no match.
+  function fuzzyToken(tok, c) {
+    var allow = tok.length < 4 ? 0 : tok.length < 8 ? 1 : 2;
+    if (!allow) return -1;
+    if (!c.w) c.w = String(c.t).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).concat([c.k]);
+    var best = 99;
+    for (var i = 0; i < c.w.length; i++) {
+      if (c.w[i].charAt(0) !== tok.charAt(0) && c.w[i].charAt(1) !== tok.charAt(1)) continue;
+      var d = prefixDistance(tok, c.w[i]);
+      if (d < best) best = d;
+    }
+    return best <= allow ? best : -1;
+  }
+
   function search(text) {
     var tokens = String(text).toLowerCase().split(/\s+/).map(norm).filter(Boolean);
     if (!tokens.length || tokens.join("").length < 2) return null;
     var whole = tokens.join("");
     var scored = [];
     function consider(c) {
-      for (var i = 0; i < tokens.length; i++) if (c.k.indexOf(tokens[i]) < 0) return;
-      var s = c.k === whole ? 0 : c.k.indexOf(whole) === 0 ? 1 : c.k.indexOf(tokens[0]) === 0 ? 2 : 3;
+      var fuzzy = 0;
+      for (var i = 0; i < tokens.length; i++) {
+        if (c.k.indexOf(tokens[i]) >= 0) continue;
+        var d = fuzzyToken(tokens[i], c);
+        if (d < 0) return;
+        fuzzy += d;
+      }
+      var s = fuzzy ? 3 + fuzzy : c.k === whole ? 0 : c.k.indexOf(whole) === 0 ? 1 : c.k.indexOf(tokens[0]) === 0 ? 2 : 3;
       scored.push([s, c]);
     }
     catalog.forEach(consider);
