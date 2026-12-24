@@ -13,6 +13,12 @@ Every entry number below is a community rule of thumb or a derived estimate, and
 | Huff N' Puff: We've Had Enuff (Light & Wonder) | Both | A reel with a live three-spin countdown and most of its positions already framed; check every bet and denomination | None published free. Avoid reels marked "Last Spin" | When the target reel finishes | At most three spins per live reel |
 | Cash Wizard Magic Trio (Light & Wonder) | Non-smoking | A reel one spot from full with timer left (cash locks with a three-spin timer; filling the reel collects it) | None published free | When the timer expires or the reel collects | A few spins |
 
+## Must-hit-by bank found (26 Dec photo)
+
+| Title | Area | What to look for | Entry | Exit | Notes |
+|---|---|---|---|---|---|
+| Konami "Mystery Rewards" bank (game looks like China Shores; 2c, 30 credits minimum) | Non-smoking | Mini meter, range $25 to $50; Major meter, range $250 to $500 | Provisional: Mini about $48 or higher, Major about $480 or higher, until the meter rise rate is measured. Konami's hit-point distribution is unknown | When the meter pays | Seen at Mini $32.65 and Major $285.75: not a play. Check whether neighbouring machines share the meters |
+
 ## Check once on the machine
 
 | Title | Area | What to check |
@@ -22,7 +28,6 @@ Every entry number below is a community rule of thumb or a derived estimate, and
 | Multiplay Supercharged 7s (probably Ainsworth) | Smoking | A printed "must hit by" amount |
 | Lobstermania Ultimate Treasure | Smoking | Awards sitting above reels 2 to 4 (that would make it Lobstermania 4 Link, documented as persistent) |
 | Triple Blast from Planet Moolah | Smoking | A "Max Plays" number on the bet pad |
-| Huff N' Lots of Puff | Non-smoking | Held frames with a spin counter above the reels |
 | Money Mania (IGT) | Smoking | Whether locked reels stay between spins; any stated must-hit-by |
 | Fu Dai Lian Lian "Extreme" | Smoking | Exact title; jewels inside the bags would mean the Boost version, which has true state |
 | Screaming Links Great Balls of Fire | Smoking | Any counter with a stated ceiling |
@@ -35,6 +40,7 @@ Lotus Link, Karma Kat, Emperor's Throne, Double Buffalo, Fortune Frenzy, Hot Hit
 
 - **Cosmetic, from the rules screen as quoted by an AP site:** Samurai 888 Katsumi, Mystery of the Lamp, Bao Bao Riches. Jackpot Carnival's progressives are reported never to reach positive value.
 - **Cosmetic per analysts:** 88 Fortunes, Dancing Drums Prosperity, Dancing Drums Dragon, Spooky Link, Whitney Houston.
+- **Probably cosmetic, from a photo of the screen:** Huff N' Lots of Puff. It shows three coin toolboxes (Multi Hat, Unlock Palace, Mega Hat) and no held frames or spin counter. The last rules page would confirm.
 - **Probably cosmetic, inferred from a sibling game:** Piggy Bankin' Break In, Hot Hot Flaming Pots, Timber Jack Going Wilder, Buffalo Mega Stampede, House of the Dragon, Piggy Pennies.
 - **Hold-and-spin link games with nothing to read:** Dragon Link, Dragon Link Golden Century, Lightning Dollar Link, Double Money Link, Ultimate Fire Link (Glacier Gold, Power 4, Ultra Bank).
 - **No AP coverage, lean none (glance for a printed ceiling only):** Railroad Riches Link, Railroad Riches Outlaw, Crazy Lock, Thunder Empire.
