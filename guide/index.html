@@ -60,6 +60,14 @@ dd { margin: 0; }
 ul.plain, ol.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 figure img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); display: block; }
+.cases { display: flex; flex-direction: column; gap: 10px; }
+.case { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.case svg { width: 64px; height: auto; }
+.case .cell { fill: none; stroke: var(--line); stroke-width: 2; }
+.case .fr { fill: none; stroke-width: 5; }
+.case .fr.b { stroke: #3b7de0; } .case .fr.r { stroke: #dc4a4a; } .case .fr.g { stroke: #d9a400; }
+.case .cnt { font-size: 12px; font-weight: 700; fill: var(--ink); font-family: var(--font-body); }
+.case p { font-size: 16px; margin-top: 4px; }
 .wide { overflow-x: auto; border-radius: 8px; }
 .wide img { max-width: none; width: 900px; }
 figcaption { font-size: 15px; color: var(--muted); }
@@ -271,34 +279,14 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
       <dt>Stop</dt><dd>When that reel's count ends and it pays or clears.</dd>
       <dt>Cost</dt><dd>At most three spins. Later hats do not restart the count.</dd>
     </dl>
-    <h3>Three setups compared</h3>
-    <div class="reels">
-      <figure>
-        <svg viewBox="0 0 64 150" role="img" aria-label="Reel with a frame on every position and spins left">
-          <rect class="cell" x="8" y="4" width="48" height="28"/><rect class="cell" x="8" y="32" width="48" height="28"/><rect class="cell" x="8" y="60" width="48" height="28"/><rect class="cell" x="8" y="88" width="48" height="28"/>
-          <circle class="coin" cx="32" cy="18" r="11"/><circle class="coin" cx="32" cy="46" r="11"/><circle class="coin" cx="32" cy="74" r="11"/><circle class="coin" cx="32" cy="102" r="11"/>
-          <text x="32" y="140" text-anchor="middle">any count</text>
-        </svg>
-        <figcaption><b>Best</b>Every position framed. Pays at the end.</figcaption>
-      </figure>
-      <figure>
-        <svg viewBox="0 0 64 150" role="img" aria-label="Reel with one position unframed and three spins left">
-          <rect class="cell" x="8" y="4" width="48" height="28"/><rect class="cell" x="8" y="32" width="48" height="28"/><rect class="cell" x="8" y="60" width="48" height="28"/><rect class="cell" x="8" y="88" width="48" height="28"/>
-          <circle class="coin" cx="32" cy="46" r="11"/><circle class="coin" cx="32" cy="74" r="11"/><circle class="coin" cx="32" cy="102" r="11"/>
-          <text x="32" y="140" text-anchor="middle">3 spins</text>
-        </svg>
-        <figcaption><b>Gamble</b>One frame short. Needs a hat on this reel.</figcaption>
-      </figure>
-      <figure>
-        <svg viewBox="0 0 64 150" role="img" aria-label="Reel with one position unframed showing Last Spin">
-          <rect class="cell" x="8" y="4" width="48" height="28"/><rect class="cell" x="8" y="32" width="48" height="28"/><rect class="cell" x="8" y="60" width="48" height="28"/><rect class="cell" x="8" y="88" width="48" height="28"/>
-          <circle class="coin" cx="32" cy="46" r="11"/><circle class="coin" cx="32" cy="74" r="11"/><circle class="coin" cx="32" cy="102" r="11"/>
-          <text x="32" y="140" text-anchor="middle">Last Spin</text>
-        </svg>
-        <figcaption><b>Pass</b>Short of full, and it clears on the next wager.</figcaption>
-      </figure>
+    <h3>Is this column a play?</h3>
+    <div class="cases" id="huff-cases">
+      <div class="case"><svg viewBox="0 0 64 128" role="img" aria-label="Full reel, one red and two blue frames, count 3"><rect class="cell" x="8" y="22" width="48" height="30"/><rect class="fr r" x="14" y="28" width="36" height="18" rx="2"/><rect class="cell" x="8" y="52" width="48" height="30"/><rect class="fr b" x="14" y="58" width="36" height="18" rx="2"/><rect class="cell" x="8" y="82" width="48" height="30"/><rect class="fr b" x="14" y="88" width="36" height="18" rx="2"/><text class="cnt" x="32" y="14" text-anchor="middle">3</text></svg><div><span class="tag ok">Play</span><p>Lowest prize 300 + 50 + 50 = <b>400</b>. Three spins cost <b>300</b>.</p></div></div>
+      <div class="case"><svg viewBox="0 0 64 128" role="img" aria-label="Full reel, all blue, last spin"><rect class="cell" x="8" y="22" width="48" height="30"/><rect class="fr b" x="14" y="28" width="36" height="18" rx="2"/><rect class="cell" x="8" y="52" width="48" height="30"/><rect class="fr b" x="14" y="58" width="36" height="18" rx="2"/><rect class="cell" x="8" y="82" width="48" height="30"/><rect class="fr b" x="14" y="88" width="36" height="18" rx="2"/><text class="cnt" x="32" y="14" text-anchor="middle">Last Spin</text></svg><div><span class="tag ok">Play</span><p>Lowest prize <b>150</b>. One spin costs <b>100</b>.</p></div></div>
+      <div class="case"><svg viewBox="0 0 64 128" role="img" aria-label="Full reel, all blue, count 3"><rect class="cell" x="8" y="22" width="48" height="30"/><rect class="fr b" x="14" y="28" width="36" height="18" rx="2"/><rect class="cell" x="8" y="52" width="48" height="30"/><rect class="fr b" x="14" y="58" width="36" height="18" rx="2"/><rect class="cell" x="8" y="82" width="48" height="30"/><rect class="fr b" x="14" y="88" width="36" height="18" rx="2"/><text class="cnt" x="32" y="14" text-anchor="middle">3</text></svg><div><span class="tag warn">Marginal</span><p>Lowest prize <b>150</b>. Three spins cost <b>300</b>. Needs good prizes or line wins.</p></div></div>
+      <div class="case"><svg viewBox="0 0 64 128" role="img" aria-label="One position empty, count 2"><rect class="cell" x="8" y="22" width="48" height="30"/><rect class="fr b" x="14" y="28" width="36" height="18" rx="2"/><rect class="cell" x="8" y="52" width="48" height="30"/><rect class="cell" x="8" y="82" width="48" height="30"/><rect class="fr r" x="14" y="88" width="36" height="18" rx="2"/><text class="cnt" x="32" y="14" text-anchor="middle">2</text></svg><div><span class="tag warn">Gamble</span><p>Pays only if a hat fills the empty spot in time. Otherwise the frames are wiped.</p></div></div>
     </div>
-    <p class="note">The diagrams show four positions for illustration. I have not seen this game's reel height; count the positions on the machine.</p>
+    <p class="note">Sums assume three positions per column and a 100-credit bet with a multiplier of 1. Neither is confirmed; count the positions on the machine. A full reel pays when its count ends, so the only question is whether the lowest prizes cover the spins left.</p>
     <ul class="plain">
       <li><b>Frame colour sets the prize.</b> Blue pays 50 to 125 credits or a wheel spin. Red pays 300 to 600, Mini, Minor or a better wheel. Gold pays 750 to 5,000, any jackpot or the best wheel. All credit prizes are times the bet multiplier.</li>
       <li><b>A hat on a framed position upgrades it:</b> blue to red, red to gold. A hat on a gold frame adds a frame to an empty position on that reel if there is one.</li>
