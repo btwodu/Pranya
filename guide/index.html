@@ -263,19 +263,62 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   <section id="huff">
     <div class="head">
       <h2>Huff N' Puff: We've Had Enuff</h2>
-      <div class="tags"><span class="tag">Both areas</span><span class="tag warn">Unknown entry</span></div>
+      <div class="tags"><span class="tag">Both areas</span><span class="tag ok">Rules confirmed at the machine</span><span class="tag warn">Entry point unknown</span></div>
     </div>
     <dl>
-      <dt>Look for</dt><dd>A reel with a live three-spin countdown and most of its positions already framed.</dd>
-      <dt>Start</dt><dd>When one reel needs only one more frame and has spins left. No number is published.</dd>
-      <dt>Stop</dt><dd>When that reel finishes.</dd>
-      <dt>Cost</dt><dd>At most three spins per live reel.</dd>
+      <dt>Look for</dt><dd>A reel with a frame on every position and a spin count still showing above it.</dd>
+      <dt>Start</dt><dd>Full reel, count still live: it pays when the count ends, whatever lands. A reel one frame short with three spins left is a gamble, not a sure thing.</dd>
+      <dt>Stop</dt><dd>When that reel's count ends and it pays or clears.</dd>
+      <dt>Cost</dt><dd>At most three spins. Later hats do not restart the count.</dd>
     </dl>
+    <h3>Three setups compared</h3>
+    <div class="reels">
+      <figure>
+        <svg viewBox="0 0 64 150" role="img" aria-label="Reel with a frame on every position and spins left">
+          <rect class="cell" x="8" y="4" width="48" height="28"/><rect class="cell" x="8" y="32" width="48" height="28"/><rect class="cell" x="8" y="60" width="48" height="28"/><rect class="cell" x="8" y="88" width="48" height="28"/>
+          <circle class="coin" cx="32" cy="18" r="11"/><circle class="coin" cx="32" cy="46" r="11"/><circle class="coin" cx="32" cy="74" r="11"/><circle class="coin" cx="32" cy="102" r="11"/>
+          <text x="32" y="140" text-anchor="middle">any count</text>
+        </svg>
+        <figcaption><b>Best</b>Every position framed. Pays at the end.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 64 150" role="img" aria-label="Reel with one position unframed and three spins left">
+          <rect class="cell" x="8" y="4" width="48" height="28"/><rect class="cell" x="8" y="32" width="48" height="28"/><rect class="cell" x="8" y="60" width="48" height="28"/><rect class="cell" x="8" y="88" width="48" height="28"/>
+          <circle class="coin" cx="32" cy="46" r="11"/><circle class="coin" cx="32" cy="74" r="11"/><circle class="coin" cx="32" cy="102" r="11"/>
+          <text x="32" y="140" text-anchor="middle">3 spins</text>
+        </svg>
+        <figcaption><b>Gamble</b>One frame short. Needs a hat on this reel.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 64 150" role="img" aria-label="Reel with one position unframed showing Last Spin">
+          <rect class="cell" x="8" y="4" width="48" height="28"/><rect class="cell" x="8" y="32" width="48" height="28"/><rect class="cell" x="8" y="60" width="48" height="28"/><rect class="cell" x="8" y="88" width="48" height="28"/>
+          <circle class="coin" cx="32" cy="46" r="11"/><circle class="coin" cx="32" cy="74" r="11"/><circle class="coin" cx="32" cy="102" r="11"/>
+          <text x="32" y="140" text-anchor="middle">Last Spin</text>
+        </svg>
+        <figcaption><b>Pass</b>Short of full, and it clears on the next wager.</figcaption>
+      </figure>
+    </div>
+    <p class="note">The diagrams show four positions for illustration. I have not seen this game's reel height; count the positions on the machine.</p>
     <ul class="plain">
-      <li>A hat landing on a reel starts that reel's countdown. Fill every position before it ends and the reel pays; otherwise the reel is wiped.</li>
-      <li>A reel marked "Last Spin" has already used its chances. Pass.</li>
-      <li>Forum players call this a small edge that is rarely found. Still needed: a photo of the rules page.</li>
+      <li><b>Frame colour sets the prize.</b> Blue pays 50 to 125 credits or a wheel spin. Red pays 300 to 600, Mini, Minor or a better wheel. Gold pays 750 to 5,000, any jackpot or the best wheel. All credit prizes are times the bet multiplier.</li>
+      <li><b>A hat on a framed position upgrades it:</b> blue to red, red to gold. A hat on a gold frame adds a frame to an empty position on that reel if there is one.</li>
+      <li><b>Compare the minimum prize with the cost.</b> Add up the lowest prize for each frame on a full reel and set it against the spins left times your bet.</li>
+      <li><b>"Last Spin" is good on a full reel</b> (one wager to collect) and bad on an incomplete one.</li>
+      <li>The wolf "upgrading" prizes and the way hats fly in are "for presentational purposes only". Read frames and the count.</li>
+      <li>State is kept for each bet and denomination, so check them all.</li>
     </ul>
+    <figure>
+      <div class="wide" tabindex="0"><img src="img/huff_hold.jpg" alt="Rules screen: frame upgrade table and the rule that frames are held for the next 3 wagers at the same bet and denomination" width="900" height="468"></div>
+      <figcaption>Swipe sideways to read. The count starts only when a hat lands on a reel with no frames held, so it does not restart.</figcaption>
+    </figure>
+    <figure>
+      <div class="wide" tabindex="0"><img src="img/huff_end.jpg" alt="Rules screen: at the end of the reel's spin counter, a frame on each position turns every frame into a house that awards a prize; otherwise all frames are removed" width="900" height="331"></div>
+      <figcaption>The payout rule: at the end of the count, a frame on every position pays; otherwise all frames are removed.</figcaption>
+    </figure>
+    <figure>
+      <div class="wide" tabindex="0"><img src="img/huff_prizes.jpg" alt="Rules screen: prize table for straw, wood and brick houses" width="900" height="208"></div>
+      <figcaption>Prize by house: straw for blue frames, wood for red, brick for gold.</figcaption>
+    </figure>
   </section>
 
   <section id="konami">
