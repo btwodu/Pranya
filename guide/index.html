@@ -68,6 +68,11 @@ figure img { max-width: 100%; height: auto; border-radius: 8px; border: 1px soli
 .case .fr.b { stroke: #3b7de0; } .case .fr.r { stroke: #dc4a4a; } .case .fr.g { stroke: #d9a400; }
 .case .cnt { font-size: 12px; font-weight: 700; fill: var(--ink); font-family: var(--font-body); }
 .case p { font-size: 16px; margin-top: 4px; }
+.checks { display: flex; flex-direction: column; gap: 12px; }
+.check { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: start; }
+.check img { width: 120px; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+.check b { display: block; margin-bottom: 4px; }
+.check p { font-size: 16px; margin-top: 6px; }
 .wide { overflow-x: auto; border-radius: 8px; }
 .wide img { max-width: none; width: 900px; }
 figcaption { font-size: 15px; color: var(--muted); }
@@ -110,6 +115,7 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
       <li><a href="#storm">10 Year Storm</a></li>
       <li><a href="#huff">Huff N' Puff</a></li>
       <li><a href="#konami">Mystery Rewards</a></li>
+      <li><a href="#checked">Checked</a></li>
       <li><a href="#ignore">Ignore</a></li>
     </ul>
   </nav>
@@ -223,7 +229,6 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
     <ul class="plain">
       <li>That table's own author said he should have keyed it to denomination, and only 2 of 20 forum voters called it "about right".</li>
       <li>Players report losing sessions that started above 1,450 and 1,500. A good counter still loses often.</li>
-      <li>The smoking-area "Buffalo Link Collection" is unidentified. If it shows the same head counter, treat it the same.</li>
     </ul>
   </section>
 
@@ -343,6 +348,18 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
       <li>Some makers set the hidden hit point close to the ceiling. Konami's pattern is not known, so lean late.</li>
       <li>Check whether neighbouring machines share the same meters. A shared bank rises faster but someone else can take it.</li>
     </ul>
+  </section>
+
+  <section id="checked">
+    <h2>Checked from your photos</h2>
+    <p class="lede">None of these five shows a number you can count toward a stated ceiling, so none is a play on what the photos show.</p>
+    <div class="checks">
+      <div class="check"><img src="img/chk_money_mania.jpg" alt="Money Mania (IGT) screen" loading="lazy"><div><b>Money Mania (IGT)</b><span class="tag warn">Watch once</span><p>The 15x, 50x and 8x boxes are the only thing that could be stored. If they change on every spin, they are random and there is nothing to carry. Small jackpots are flat ($10 to $75).</p></div></div>
+      <div class="check"><img src="img/chk_lobster.jpg" alt="Lobstermania Ultimate Treasure (IGT) screen" loading="lazy"><div><b>Lobstermania Ultimate Treasure (IGT)</b><span class="tag warn">Probably cosmetic</span><p>Three heaped chests with no number on them, the same pattern as the toolboxes below. Trap prizes are flat amounts. The last rules page would confirm.</p></div></div>
+      <div class="check"><img src="img/chk_buffalo_gold.jpg" alt="Buffalo Gold Collection (Aristocrat) screen" loading="lazy"><div><b>Buffalo Gold Collection (Aristocrat)</b><span class="tag ">Nothing carries</span><p>Rules confirmed: gold heads are counted only inside a free-games feature and start again each time. No counter on the main screen. Not a Buffalo Link.</p></div></div>
+      <div class="check"><img src="img/chk_s7_wheel.jpg" alt="Supercharged 7s, single game (Ainsworth) screen" loading="lazy"><div><b>Supercharged 7s, single game (Ainsworth)</b><span class="tag ">Nothing to read</span><p>Fixed wheel values and a 2X to 5X ladder. No meter, no printed range, no "must hit by".</p></div></div>
+      <div class="check"><img src="img/chk_s7_multi.jpg" alt="Multiplay Supercharged 7s (Ainsworth) screen" loading="lazy"><div><b>Multiplay Supercharged 7s (Ainsworth)</b><span class="tag ">Nothing to read</span><p>Four games at once, same wheel. No must-hit-by meters on this version.</p></div></div>
+    </div>
   </section>
 
   <section id="ignore">

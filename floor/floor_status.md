@@ -50,3 +50,13 @@ Lotus Link, Karma Kat, Emperor's Throne, Double Buffalo, Fortune Frenzy, Hot Hit
 
 1. Switch bet levels. If nothing on screen changes, it is likely cosmetic.
 2. Read the last rules page for "has no effect on game play" or "for presentation only".
+
+## Checked from main-screen photos, 27 Dec 2026
+
+| Game | Maker | Finding |
+|---|---|---|
+| Buffalo Gold Collection | Aristocrat | Rules photographed. Gold heads are collected only within a free-games feature; nothing carries between sessions. No counter on the main screen. Likely the title logged as "Buffalo Link Collection". |
+| Supercharged 7s (single game, wheel) | Ainsworth | Fixed wheel values and a 2X-5X ladder. No meter or must-hit-by. Nothing to read. |
+| Multiplay Supercharged 7s | Ainsworth | Four games, same wheel. No must-hit-by meters on this version. Nothing to read. |
+| Lobstermania Ultimate Treasure | IGT | Three heaped chests with no number; flat trap prizes ($75/$150/$300 at a 225-credit bet). Probably cosmetic; last rules page not seen. |
+| Money Mania | IGT | Boxes above the reels showed Jackpot Bonus, 15x, 50x, 8x. Unknown whether they persist; watch whether they change every spin. Flat small jackpots; Grand $1,053.94 and Mega $460.12 progressive with no stated ceiling. |
