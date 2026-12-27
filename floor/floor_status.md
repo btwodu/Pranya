@@ -11,7 +11,7 @@ Every entry number below is a community rule of thumb or a derived estimate, and
 | Phoenix Link (Aristocrat) | Smoking | Counter per bet and denomination; must hit by 1,888; resets to a random value, so a high counter is not a long drought | None published free. Derived estimate 1,560 to 1,760 (matching Buffalo Link's remaining spins; low confidence) | When the free Hold & Spin triggers | (1,888 − counter) ÷ 1.1 spins |
 | Lightning 10 Year Storm (Aristocrat) | Non-smoking | A Lightning counter in the top right corner, per bet and denomination; described as a Phoenix Link redesign with a must-hit-by counter | None published. Ceiling, reset and climb rate need the help screen | When the Hold & Spin triggers | Unknown until the ceiling is read |
 | Huff N' Puff: We've Had Enuff (Light & Wonder) | Both | A reel with a live three-spin countdown and most of its positions already framed; check every bet and denomination | None published free. Avoid reels marked "Last Spin" | When the target reel finishes | At most three spins per live reel |
-| Cash Wizard Magic Trio (Light & Wonder) | Non-smoking | A reel one spot from full with timer left (cash locks with a three-spin timer; filling the reel collects it) | None published free | When the timer expires or the reel collects | A few spins |
+| Cash Wizard Magic Trio (Light & Wonder) | Non-smoking | Confirmed from the rules screen: coins on a reel are held for 3 wagers at the same bet and denomination; a filled reel pays its coin total. Look for a four-position reel with one spot open and three stars. See `cards/cash_wizard_magic_trio.md` | None published; to be set from logged plays | When the reel pays or its stars run out | Three spins unless a new coin lands |
 
 ## Must-hit-by bank found (26 Dec photo)
 
